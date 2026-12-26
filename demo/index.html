@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F5D8C' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6' cy='18' r='2.5'/%3E%3Ccircle cx='18' cy='18' r='2.5'/%3E%3Ccircle cx='12' cy='6' r='2.5'/%3E%3Cpath d='M7.5 15.8L10.8 8.2M16.5 15.8L13.2 8.2'/%3E%3C/svg%3E">
+<title>dag-fsrs · 知识图谱耦合记忆调度内核</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("yinxue_daily_theme_v1");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (_) {}
+})();
+</script>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <a class="brand" href="/oss/" aria-label="返回开源实验室">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="12" cy="6" r="2.5"/>
+            <path d="M7.5 15.8L10.8 8.2M16.5 15.8L13.2 8.2"/>
+          </svg>
+          <span>dag-fsrs</span>
+        </a>
+        <span class="tag-pill">MIT · Zero-Dep TS</span>
+      </div>
+      <div class="top-right">
+        <a class="nav-link" href="/oss/math-fts/">math-fts ›</a>
+        <a class="nav-link" href="/">吟雪 ›</a>
+        <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="切换明暗主题" title="切换明暗主题">
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>DAG-FSRS 交互演示台</h1>
+      <p class="hero-sub">知识依赖有向无环图 × FSRS v5 记忆内核：高阶答对隐式向上传播稳定度，高阶遗忘自动回溯前置薄弱根因</p>
+    </section>
+
+    <!-- Section 1: Interactive Knowledge Graph Playground -->
+    <section class="panel" aria-label="交互知识图谱演练">
+      <div class="panel-head">
+        <div>
+          <h2>1. 交互知识图谱演练（微积分 · 线代核心子图）</h2>
+          <p class="panel-desc">点击任意节点并评分：答对（记得/秒懂）高亮上游<strong>隐式传播路径</strong>；遗忘（忘了）高亮上游<strong>前置回溯告警节点</strong></p>
+        </div>
+        <div class="ctrl-row">
+          <span class="day-badge" id="simDayBadge">Day 14</span>
+          <button type="button" class="btn btn-sm" id="btnAdvance7">+7 天衰减</button>
+          <button type="button" class="btn btn-sm" id="btnResetGraph">重置基线</button>
+        </div>
+      </div>
+
+      <div class="graph-grid">
+        <div class="svg-stage" id="svgStage">
+          <svg id="dagSvg" viewBox="0 0 760 410" role="img" aria-label="交互知识依赖图"></svg>
+          <div class="legend-row">
+            <span><i class="dot dot-hi"></i>R ≥ 85% 稳固</span>
+            <span><i class="dot dot-mid"></i>70%–85% 临界</span>
+            <span><i class="dot dot-lo"></i>R &lt; 70% 薄弱</span>
+            <span><i class="dot dot-prop"></i>隐式增益传播</span>
+            <span><i class="dot dot-back"></i>前置回溯告警</span>
+          </div>
+        </div>
+
+        <aside class="inspector" id="nodeInspector" aria-label="节点状态与评分面板">
+          <div class="insp-head">
+            <span class="chip chip-accent" id="inspDepth">Depth 0</span>
+            <span class="chip" id="inspDomain">Calculus</span>
+          </div>
+          <h3 id="inspTitle">请选择图谱节点</h3>
+          <div class="stat-grid">
+            <div class="stat-box"><span>实时回忆率 R(t)</span><strong id="inspR">--</strong></div>
+            <div class="stat-box"><span>稳定度 S (天)</span><strong id="inspS">--</strong></div>
+            <div class="stat-box"><span>难度 D</span><strong id="inspD">--</strong></div>
+            <div class="stat-box"><span>隐式增益次数</span><strong id="inspImp">0</strong></div>
+          </div>
+
+          <div class="rate-block">
+            <div class="rate-label">模拟对该节点评分（FSRS v5 + DAG 联动）</div>
+            <div class="rate-btns">
+              <button type="button" class="rate-btn r-again" data-rate="1">忘了<span>Again</span></button>
+              <button type="button" class="rate-btn r-hard" data-rate="2">模糊<span>Hard</span></button>
+              <button type="button" class="rate-btn r-good" data-rate="3">记得<span>Good</span></button>
+              <button type="button" class="rate-btn r-easy" data-rate="4">秒懂<span>Easy</span></button>
+            </div>
+          </div>
+
+          <div class="event-log" id="eventLog" aria-live="polite">
+            <p class="log-muted">提示：先点击「+7 天衰减」让前置节点自然遗忘，再对顶层「泰勒展开 / 拉格朗日乘数」点「忘了」触发回溯，或点「秒懂」观察向上隐式增益。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 2: 180-Day Seeded Monte Carlo Comparison -->
+    <section class="panel" aria-label="蒙特卡洛 180 天仿真对比">
+      <div class="panel-head">
+        <div>
+          <h2>2. 180 天蒙特卡洛仿真对比（45 节点 / 69 边全图）</h2>
+          <p class="panel-desc">同随机种子、同潜藏遗忘曲线模型下对比 <code>Vanilla FSRS</code> 与 <code>DAG-FSRS</code> 的复习负载与保持率</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btnRunSim">重新仿真</button>
+      </div>
+
+      <div class="sim-controls">
+        <label class="slider-group">
+          <span>衰减系数 γ <strong id="valGamma">0.55</strong></span>
+          <input type="range" id="inpGamma" min="0.25" max="0.85" step="0.05" value="0.55">
+        </label>
+        <label class="slider-group">
+          <span>单次增幅上限 <strong id="valCap">35%</strong></span>
+          <input type="range" id="inpCap" min="0.10" max="0.50" step="0.05" value="0.35">
+        </label>
+        <label class="slider-group">
+          <span>目标保持率 <strong id="valRet">90%</strong></span>
+          <input type="range" id="inpRet" min="0.80" max="0.95" step="0.01" value="0.90">
+        </label>
+        <label class="slider-group">
+          <span>随机种子 <strong id="valSeed">20261226</strong></span>
+          <select id="inpSeed" class="field">
+            <option value="20261226">20261226 (基准)</option>
+            <option value="20260101">20260101</option>
+            <option value="42">42</option>
+            <option value="1337">1337</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="kpi-grid" id="simKpis">
+        <div class="kpi-card"><span>节省总复习量</span><strong id="kpiSaved">--</strong><small id="kpiSavedSub">--</small></div>
+        <div class="kpi-card"><span>平均真实回忆率</span><strong id="kpiRet">--</strong><small id="kpiRetSub">--</small></div>
+        <div class="kpi-card"><span>高阶节点首忘率</span><strong id="kpiLapse">--</strong><small id="kpiLapseSub">--</small></div>
+        <div class="kpi-card"><span>隐式增益 / 回溯触发</span><strong id="kpiEvents">--</strong><small>180 天累计事件</small></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">累计复习次数曲线（越低越省力）</div>
+          <svg id="chartReviews" viewBox="0 0 480 210" role="img" aria-label="累计复习次数对比曲线"></svg>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">每日平均真实回忆率 R(t)</div>
+          <svg id="chartRetention" viewBox="0 0 480 210" role="img" aria-label="每日平均真实回忆率曲线"></svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./dag-fsrs.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
